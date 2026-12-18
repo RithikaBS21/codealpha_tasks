@@ -1,22 +1,28 @@
 # Environment & Secrets
-.env
-.env.*
-!.env.example
+**/.env
+**/.env.*
+!**/.env.example
 *.key
 *.pem
 
 # Java / Maven / Spring Boot
-backend/target/
-backend/.mvn/wrapper/maven-wrapper.jar
+**/target/
+**/.mvn/wrapper/maven-wrapper.jar
 *.log
 *.jar
 *.war
 
-# Node / Angular
-frontend/node_modules/
-frontend/dist/
-frontend/.angular/
-frontend/coverage/
+# Node / Angular / JS
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+
+# Python / Virtual Environments (for future tasks)
+**/__pycache__/
+**/.venv/
+**/venv/
+*.pyc
 
 # IDE & OS
 .idea/
