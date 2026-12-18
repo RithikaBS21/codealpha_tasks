@@ -1,0 +1,156 @@
+<section class="vb-page-container">
+  <div class="vb-history-header">
+    <div>
+      <h1>Translation History</h1>
+      <p class="vb-subtitle">
+        Stored locally in your browser via <code>localStorage</code>. Search, reuse, or remove
+        past translations anytime.
+      </p>
+    </div>
+
+    <div class="vb-history-controls">
+      <mat-slide-toggle
+        [checked]="historyService.privacyMode()"
+        (change)="onPrivacyToggle($event.checked)"
+        color="primary"
+      >
+        Privacy Mode
+      </mat-slide-toggle>
+
+      @if (historyService.entries().length > 0 && !confirmingClearAll()) {
+        <button type="button" mat-stroked-button color="warn" (click)="requestClearAll()">
+          <mat-icon aria-hidden="true">delete_sweep</mat-icon>
+          Clear All History
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="vb-privacy-callout" [class.is-active]="historyService.privacyMode()">
+    <mat-icon aria-hidden="true">{{ historyService.privacyMode() ? 'visibility_off' : 'shield' }}</mat-icon>
+    <p>
+      @if (historyService.privacyMode()) {
+        <strong>Privacy Mode is ON:</strong> New translations are not saved in
+        <code>localStorage</code>. Note that translation text is still sent to the external
+        MyMemory translation service for processing.
+      } @else {
+        <strong>Privacy Note:</strong> History stays on this device in browser
+        <code>localStorage</code>. Enable Privacy Mode to stop storing future translations locally;
+        translation text is still sent to the external MyMemory translation service for processing.
+      }
+    </p>
+  </div>
+
+  @if (confirmingClearAll()) {
+    <div class="vb-confirm-bar" role="alertdialog" aria-labelledby="clear-confirm-text">
+      <span id="clear-confirm-text">
+        Delete all {{ historyService.entries().length }} saved translation records?
+      </span>
+      <div class="vb-confirm-actions">
+        <button type="button" mat-flat-button color="warn" (click)="confirmClearAll()">
+          Confirm Clear All
+        </button>
+        <button type="button" mat-stroked-button (click)="cancelClearAll()">Cancel</button>
+      </div>
+    </div>
+  }
+
+  <div class="vb-search-bar vb-surface-card">
+    <mat-icon aria-hidden="true">search</mat-icon>
+    <label for="history-search-input" class="visually-hidden">Search translation history</label>
+    <input
+      id="history-search-input"
+      type="search"
+      class="vb-search-input"
+      placeholder="Search by original text, translated text, or language..."
+      [ngModel]="searchQuery()"
+      (ngModelChange)="searchQuery.set($event)"
+    />
+    @if (searchQuery()) {
+      <button type="button" mat-icon-button (click)="searchQuery.set('')" aria-label="Clear search">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    }
+  </div>
+
+  @if (filteredEntries().length > 0) {
+    <ul class="vb-history-list">
+      @for (entry of filteredEntries(); track entry.id) {
+        <li class="vb-history-card vb-surface-card">
+          <div class="vb-card-top">
+            <div class="vb-lang-pair">
+              <span class="vb-lang-badge">{{ entry.sourceLanguageName }}</span>
+              <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+              <span class="vb-lang-badge vb-lang-target">{{ entry.targetLanguageName }}</span>
+              @if (entry.processingTimeMs) {
+                <span class="vb-meta-time">{{ entry.processingTimeMs }} ms</span>
+              }
+            </div>
+
+            <div class="vb-card-meta-actions">
+              <time class="vb-timestamp" [attr.datetime]="entry.createdAt">
+                {{ formatTime(entry.createdAt) }}
+              </time>
+              <button
+                type="button"
+                mat-icon-button
+                (click)="reuseEntry(entry)"
+                matTooltip="Reuse in Translator"
+                aria-label="Reuse translation in Translator"
+              >
+                <mat-icon aria-hidden="true">replay</mat-icon>
+              </button>
+              <button
+                type="button"
+                mat-icon-button
+                (click)="copyEntry(entry)"
+                matTooltip="Copy translated text"
+                aria-label="Copy translated text"
+              >
+                <mat-icon aria-hidden="true">content_copy</mat-icon>
+              </button>
+              <button
+                type="button"
+                mat-icon-button
+                (click)="deleteEntry(entry.id)"
+                matTooltip="Delete record"
+                aria-label="Delete translation record"
+              >
+                <mat-icon aria-hidden="true">delete_outline</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="vb-card-texts">
+            <div class="vb-text-block">
+              <span class="vb-text-label">Original</span>
+              <p class="vb-text-body">{{ entry.originalText }}</p>
+            </div>
+            <div class="vb-text-block">
+              <span class="vb-text-label">Translated</span>
+              <p class="vb-text-body">{{ entry.translatedText }}</p>
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="vb-empty-state vb-surface-card">
+      <mat-icon aria-hidden="true">history_toggle_off</mat-icon>
+      <h2>
+        @if (searchQuery()) {
+          No matching translations found
+        } @else {
+          No translation history yet
+        }
+      </h2>
+      <p>
+        @if (searchQuery()) {
+          Try a different keyword or language name.
+        } @else {
+          Completed translations will appear here automatically unless Privacy Mode is enabled.
+        }
+      </p>
+    </div>
+  }
+</section>

@@ -1,0 +1,270 @@
+@use '@angular/material' as mat;
+
+// VoiceBridge Design System — Navy (#102B46), Teal (#0D9488), Off-white (#F8FAFC), Light Teal (#2DD4BF)
+:root {
+  color-scheme: light dark;
+
+  // Light Mode Palette Tokens
+  --vb-bg-canvas-light: #f8fafc;
+  --vb-bg-surface-light: #ffffff;
+  --vb-bg-subtle-light: #f1f5f9;
+  --vb-bg-header-light: #102b46;
+  --vb-text-primary-light: #102b46;
+  --vb-text-secondary-light: #475569;
+  --vb-text-muted-light: #64748b;
+  --vb-border-light: #cbd5e1;
+  --vb-border-subtle-light: #e2e8f0;
+  --vb-accent-light: #0d9488;
+  --vb-accent-hover-light: #0f766e;
+  --vb-accent-soft-light: #ccfbf1;
+  --vb-accent-text-light: #0f524c;
+  --vb-danger-light: #b91c1c;
+  --vb-danger-soft-light: #fef2f2;
+  --vb-warning-light: #92400e;
+  --vb-warning-soft-light: #fffbeb;
+  --vb-shadow-light: 0 1px 3px rgb(16 43 70 / 0.06), 0 4px 14px rgb(16 43 70 / 0.04);
+
+  // Dark Mode Palette Tokens
+  --vb-bg-canvas-dark: #0b1622;
+  --vb-bg-surface-dark: #112233;
+  --vb-bg-subtle-dark: #182d42;
+  --vb-bg-header-dark: #08121c;
+  --vb-text-primary-dark: #f1f5f9;
+  --vb-text-secondary-dark: #cbd5e1;
+  --vb-text-muted-dark: #94a3b8;
+  --vb-border-dark: #334e68;
+  --vb-border-subtle-dark: #1e3a56;
+  --vb-accent-dark: #2dd4bf;
+  --vb-accent-hover-dark: #14b8a6;
+  --vb-accent-soft-dark: #134e4a;
+  --vb-accent-text-dark: #99f6e4;
+  --vb-danger-dark: #f87171;
+  --vb-danger-soft-dark: #450a0a;
+  --vb-warning-dark: #fbbf24;
+  --vb-warning-soft-dark: #451a03;
+  --vb-shadow-dark: 0 1px 3px rgb(0 0 0 / 0.35), 0 6px 18px rgb(0 0 0 / 0.25);
+
+  // Semantic Tokens (default light, switched via prefers-color-scheme and light-dark())
+  --vb-bg-canvas: var(--vb-bg-canvas-light);
+  --vb-bg-surface: var(--vb-bg-surface-light);
+  --vb-bg-subtle: var(--vb-bg-subtle-light);
+  --vb-bg-header: var(--vb-bg-header-light);
+  --vb-text-primary: var(--vb-text-primary-light);
+  --vb-text-secondary: var(--vb-text-secondary-light);
+  --vb-text-muted: var(--vb-text-muted-light);
+  --vb-border: var(--vb-border-light);
+  --vb-border-subtle: var(--vb-border-subtle-light);
+  --vb-accent: var(--vb-accent-light);
+  --vb-accent-hover: var(--vb-accent-hover-light);
+  --vb-accent-soft: var(--vb-accent-soft-light);
+  --vb-accent-text: var(--vb-accent-text-light);
+  --vb-on-accent: #ffffff;
+  --vb-danger: var(--vb-danger-light);
+  --vb-danger-soft: var(--vb-danger-soft-light);
+  --vb-warning: var(--vb-warning-light);
+  --vb-warning-soft: var(--vb-warning-soft-light);
+  --vb-shadow: var(--vb-shadow-light);
+
+  --vb-navy: #102b46;
+  --vb-teal: #0d9488;
+  --vb-teal-light: #2dd4bf;
+  --vb-radius-md: 10px;
+  --vb-radius-lg: 14px;
+  --vb-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --vb-font-heading: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  @media (prefers-color-scheme: dark) {
+    --vb-bg-canvas: var(--vb-bg-canvas-dark);
+    --vb-bg-surface: var(--vb-bg-surface-dark);
+    --vb-bg-subtle: var(--vb-bg-subtle-dark);
+    --vb-bg-header: var(--vb-bg-header-dark);
+    --vb-text-primary: var(--vb-text-primary-dark);
+    --vb-text-secondary: var(--vb-text-secondary-dark);
+    --vb-text-muted: var(--vb-text-muted-dark);
+    --vb-border: var(--vb-border-dark);
+    --vb-border-subtle: var(--vb-border-subtle-dark);
+    --vb-accent: var(--vb-accent-dark);
+    --vb-accent-hover: var(--vb-accent-hover-dark);
+    --vb-accent-soft: var(--vb-accent-soft-dark);
+    --vb-accent-text: var(--vb-accent-text-dark);
+    --vb-on-accent: #06211e;
+    --vb-danger: var(--vb-danger-dark);
+    --vb-danger-soft: var(--vb-danger-soft-dark);
+    --vb-warning: var(--vb-warning-dark);
+    --vb-warning-soft: var(--vb-warning-soft-dark);
+    --vb-shadow: var(--vb-shadow-dark);
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+    --vb-bg-canvas: var(--vb-bg-canvas-dark);
+    --vb-bg-surface: var(--vb-bg-surface-dark);
+    --vb-bg-subtle: var(--vb-bg-subtle-dark);
+    --vb-bg-header: var(--vb-bg-header-dark);
+    --vb-text-primary: var(--vb-text-primary-dark);
+    --vb-text-secondary: var(--vb-text-secondary-dark);
+    --vb-text-muted: var(--vb-text-muted-dark);
+    --vb-border: var(--vb-border-dark);
+    --vb-border-subtle: var(--vb-border-subtle-dark);
+    --vb-accent: var(--vb-accent-dark);
+    --vb-accent-hover: var(--vb-accent-hover-dark);
+    --vb-accent-soft: var(--vb-accent-soft-dark);
+    --vb-accent-text: var(--vb-accent-text-dark);
+    --vb-on-accent: #06211e;
+    --vb-danger: var(--vb-danger-dark);
+    --vb-danger-soft: var(--vb-danger-soft-dark);
+    --vb-warning: var(--vb-warning-dark);
+    --vb-warning-soft: var(--vb-warning-soft-dark);
+    --vb-shadow: var(--vb-shadow-dark);
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+    --vb-bg-canvas: var(--vb-bg-canvas-light);
+    --vb-bg-surface: var(--vb-bg-surface-light);
+    --vb-bg-subtle: var(--vb-bg-subtle-light);
+    --vb-bg-header: var(--vb-bg-header-light);
+    --vb-text-primary: var(--vb-text-primary-light);
+    --vb-text-secondary: var(--vb-text-secondary-light);
+    --vb-text-muted: var(--vb-text-muted-light);
+    --vb-border: var(--vb-border-light);
+    --vb-border-subtle: var(--vb-border-subtle-light);
+    --vb-accent: var(--vb-accent-light);
+    --vb-accent-hover: var(--vb-accent-hover-light);
+    --vb-accent-soft: var(--vb-accent-soft-light);
+    --vb-accent-text: var(--vb-accent-text-light);
+    --vb-on-accent: #ffffff;
+    --vb-danger: var(--vb-danger-light);
+    --vb-danger-soft: var(--vb-danger-soft-light);
+    --vb-warning: var(--vb-warning-light);
+    --vb-warning-soft: var(--vb-warning-soft-light);
+    --vb-shadow: var(--vb-shadow-light);
+  }
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$cyan-palette,
+        tertiary: mat.$blue-palette,
+        theme-type: color-scheme,
+      ),
+      typography: (
+        plain-family: var(--vb-font-sans),
+        brand-family: var(--vb-font-heading),
+      ),
+      density: 0,
+    )
+  );
+
+  // Align Material system variables with VoiceBridge palette
+  --mat-sys-primary: var(--vb-accent);
+  --mat-sys-on-primary: var(--vb-on-accent);
+  --mat-sys-surface: var(--vb-bg-surface);
+  --mat-sys-surface-container: var(--vb-bg-subtle);
+  --mat-sys-on-surface: var(--vb-text-primary);
+  --mat-sys-on-surface-variant: var(--vb-text-secondary);
+  --mat-sys-outline: var(--vb-border);
+  --mat-sys-outline-variant: var(--vb-border-subtle);
+
+  accent-color: var(--vb-accent);
+  scrollbar-color: var(--vb-border) var(--vb-bg-canvas);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-block-size: 100dvh;
+  margin: 0;
+  padding: 0;
+  background-color: var(--vb-bg-canvas);
+  color: var(--vb-text-primary);
+  font-family: var(--vb-font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--vb-font-heading);
+  color: var(--vb-text-primary);
+  margin-block-start: 0;
+  text-wrap: balance;
+}
+
+:where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2.5px solid var(--vb-accent);
+  outline-offset: 2px;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 1000;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  background-color: var(--vb-navy);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  border: 2px solid var(--vb-teal-light);
+}
+
+.vb-page-container {
+  inline-size: min(1240px, 100% - 2rem);
+  margin-inline: auto;
+  padding-block: 1.75rem 2.5rem;
+}
+
+.vb-surface-card {
+  background-color: var(--vb-bg-surface);
+  border: 1px solid var(--vb-border-subtle);
+  border-radius: var(--vb-radius-lg);
+  box-shadow: var(--vb-shadow);
+}
+
+// Angular Material select panel & snackbar refinement
+.vb-select-panel.mat-mdc-select-panel {
+  background-color: var(--vb-bg-surface) !important;
+  border: 1px solid var(--vb-border);
+  max-block-size: 360px !important;
+}
+
+.vb-snackbar-success .mdc-snackbar__surface {
+  background-color: #0f766e !important;
+  color: #ffffff !important;
+}
+
+.vb-snackbar-error .mdc-snackbar__surface {
+  background-color: #b91c1c !important;
+  color: #ffffff !important;
+}
+
+@media (forced-colors: active) {
+  .vb-surface-card {
+    border: 1px solid CanvasText;
+  }
+
+  :where(a:any-link, button, input, select, textarea):focus-visible {
+    outline: 3px solid Highlight;
+  }
+}

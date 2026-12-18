@@ -1,0 +1,266 @@
+<section class="vb-page-container">
+  <div class="vb-hero">
+    <div class="vb-hero-copy">
+      <h1>Connecting Worlds Through Words.</h1>
+      <p class="vb-subtitle">
+        Experience seamless multilingual communication powered by neural machine translation.
+      </p>
+    </div>
+
+    <div class="vb-toolbar-meta">
+      <mat-slide-toggle
+        [checked]="historyService.privacyMode()"
+        (change)="onPrivacyToggle($event.checked)"
+        color="primary"
+      >
+        Privacy Mode
+      </mat-slide-toggle>
+      @if (historyService.privacyMode()) {
+        <span class="vb-privacy-note">
+          Local history paused. Text is still sent to the external MyMemory translation service.
+        </span>
+      } @else {
+        <span class="vb-service-note">
+          Text is sent to the external MyMemory Translation API for processing.
+        </span>
+      }
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="vb-banner vb-banner-error" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  <div class="vb-translator-shell vb-surface-card">
+    @if (isTranslating()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Translating text" />
+    }
+
+    <div class="vb-language-bar">
+      <div class="vb-lang-col">
+        <app-language-selector
+          label="Source language"
+          controlId="source-language-select"
+          [languages]="languageService.languages()"
+          [selectedCode]="sourceLanguage()"
+          [includeAutoDetect]="true"
+          [detectedLabel]="detectedLanguageLabel()"
+          (selectionChange)="onSourceLanguageChange($event)"
+        />
+      </div>
+
+      <div class="vb-swap-col">
+        <button
+          type="button"
+          class="vb-swap-button"
+          (click)="swapLanguages()"
+          [disabled]="!canSwapLanguages()"
+          aria-label="Swap source and target languages"
+          [matTooltip]="
+            canSwapLanguages()
+              ? 'Swap languages (Ctrl+Shift+S)'
+              : 'Select a specific source language or translate first to swap'
+          "
+        >
+          <mat-icon aria-hidden="true">swap_horiz</mat-icon>
+        </button>
+      </div>
+
+      <div class="vb-lang-col">
+        <app-language-selector
+          label="Target language"
+          controlId="target-language-select"
+          [languages]="languageService.languages()"
+          [selectedCode]="targetLanguage()"
+          [includeAutoDetect]="false"
+          (selectionChange)="onTargetLanguageChange($event)"
+        />
+      </div>
+    </div>
+
+    <div class="vb-panels-grid">
+      <!-- Left Source Panel -->
+      <div class="vb-panel vb-panel-source">
+        <div class="vb-panel-header">
+          <label for="source-text-input" class="vb-panel-label">Source Text</label>
+          @if (detectedLanguageLabel() && sourceLanguage() === 'auto') {
+            <span class="vb-detected-chip">
+              <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+              Detected: {{ detectedLanguageLabel() }}
+            </span>
+          }
+        </div>
+
+        <textarea
+          id="source-text-input"
+          class="vb-textarea"
+          rows="8"
+          [maxlength]="maxCharacters"
+          [dir]="sourceDir()"
+          [lang]="effectiveSourceCode() === 'auto' ? null : effectiveSourceCode()"
+          [ngModel]="sourceText()"
+          (ngModelChange)="sourceText.set($event)"
+          placeholder="Enter or paste text in any supported language, or use the microphone to dictate..."
+        ></textarea>
+
+        <div class="vb-panel-footer">
+          <div class="vb-action-group">
+            <button
+              type="button"
+              mat-icon-button
+              (click)="toggleMicrophone()"
+              [class.is-recording]="speechRecognition.isListening()"
+              [aria-pressed]="speechRecognition.isListening()"
+              [matTooltip]="
+                !speechRecognition.isSupported
+                  ? 'Microphone speech-to-text is not supported in this browser'
+                  : speechRecognition.isListening()
+                  ? 'Stop listening'
+                  : 'Dictate with microphone'
+              "
+              aria-label="Voice input microphone"
+            >
+              <mat-icon aria-hidden="true">
+                {{ speechRecognition.isListening() ? 'mic' : 'mic_none' }}
+              </mat-icon>
+            </button>
+
+            <button
+              type="button"
+              mat-icon-button
+              (click)="speakSource()"
+              [disabled]="!sourceText().trim() || !hasSourceVoice()"
+              [matTooltip]="sourceVoiceTooltip()"
+              aria-label="Listen to original text"
+            >
+              <mat-icon aria-hidden="true">
+                {{ speechSynthesis.activeSpeakingId() === 'source' ? 'stop_circle' : 'volume_up' }}
+              </mat-icon>
+            </button>
+
+            <button
+              type="button"
+              mat-icon-button
+              (click)="clearAll()"
+              [disabled]="!sourceText() && !translatedText()"
+              matTooltip="Clear input and output"
+              aria-label="Clear text"
+            >
+              <mat-icon aria-hidden="true">clear</mat-icon>
+            </button>
+
+            @if (speechRecognition.isListening()) {
+              <span class="vb-listening-indicator" role="status">Listening...</span>
+            }
+          </div>
+
+          <span class="vb-char-counter" [class.is-near-limit]="characterCount() > 450">
+            {{ characterCount() }} / {{ maxCharacters }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Right Target Panel -->
+      <div class="vb-panel vb-panel-target">
+        <div class="vb-panel-header">
+          <span class="vb-panel-label" id="translated-output-label">Translated Output</span>
+          @if (processingTimeMs() !== null) {
+            <span class="vb-latency-chip">
+              <mat-icon aria-hidden="true">bolt</mat-icon>
+              {{ processingTimeMs() }} ms
+            </span>
+          }
+        </div>
+
+        <div
+          class="vb-output-area"
+          role="region"
+          aria-labelledby="translated-output-label"
+          aria-live="polite"
+          [dir]="targetDir()"
+          [lang]="targetLanguage()"
+        >
+          @if (translatedText()) {
+            <p class="vb-output-text">{{ translatedText() }}</p>
+          } @else {
+            <p class="vb-output-placeholder">
+              Translation will appear here. Supports Tamil, Hindi, Telugu, Malayalam, Kannada,
+              Arabic, Japanese, Chinese, European languages, and more.
+            </p>
+          }
+        </div>
+
+        <div class="vb-panel-footer">
+          <div class="vb-action-group">
+            <button
+              type="button"
+              mat-icon-button
+              (click)="speakTarget()"
+              [disabled]="!translatedText() || !hasTargetVoice()"
+              [matTooltip]="targetVoiceTooltip()"
+              aria-label="Listen to translated text"
+            >
+              <mat-icon aria-hidden="true">
+                {{ speechSynthesis.activeSpeakingId() === 'target' ? 'stop_circle' : 'volume_up' }}
+              </mat-icon>
+            </button>
+
+            <button
+              type="button"
+              mat-icon-button
+              (click)="copyTranslatedText()"
+              [disabled]="!translatedText()"
+              matTooltip="Copy translated text"
+              aria-label="Copy translated text"
+            >
+              <mat-icon aria-hidden="true">content_copy</mat-icon>
+            </button>
+
+            <button
+              type="button"
+              mat-icon-button
+              (click)="downloadTranslation()"
+              [disabled]="!translatedText()"
+              matTooltip="Download translation as TXT"
+              aria-label="Download translation as TXT file"
+            >
+              <mat-icon aria-hidden="true">download</mat-icon>
+            </button>
+          </div>
+
+          @if (translatedText() && !hasTargetVoice() && speechSynthesis.isSupported) {
+            <span class="vb-voice-hint">
+              Device TTS voice unavailable for {{ languageService.getLanguageName(targetLanguage()) }}
+            </span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="vb-translate-bar">
+      <p class="vb-shortcuts-hint">
+        Shortcuts: <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to translate ·
+        <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> to swap ·
+        <kbd>Esc</kbd> to stop audio
+      </p>
+
+      <button
+        type="button"
+        class="vb-translate-btn"
+        (click)="translate()"
+        [disabled]="isTranslating() || !sourceText().trim()"
+      >
+        @if (isTranslating()) {
+          <mat-spinner diameter="18" />
+          <span>Translating...</span>
+        } @else {
+          <mat-icon aria-hidden="true">translate</mat-icon>
+          <span>Translate</span>
+        }
+      </button>
+    </div>
+  </div>
+</section>

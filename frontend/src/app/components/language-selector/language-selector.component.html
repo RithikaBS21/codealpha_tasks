@@ -1,0 +1,70 @@
+<mat-form-field appearance="outline" class="vb-lang-field" subscriptSizing="dynamic">
+  <mat-label>{{ label() }}</mat-label>
+  <mat-select
+    [id]="controlId()"
+    [value]="selectedCode()"
+    [disabled]="disabled()"
+    (valueChange)="onValueChange($event)"
+    (openedChange)="onOpenedChange($event)"
+    panelClass="vb-select-panel"
+    [aria-label]="label()"
+  >
+    <mat-select-trigger>
+      @if (selectedCode() === 'auto') {
+        <span class="vb-trigger-row">
+          <mat-icon aria-hidden="true" class="vb-trigger-icon">auto_awesome</mat-icon>
+          <span>{{ detectedLabel() ? 'Auto (' + detectedLabel() + ')' : 'Detect language' }}</span>
+        </span>
+      } @else {
+        @for (lang of languages(); track lang.code) {
+          @if (lang.code === selectedCode()) {
+            <span class="vb-trigger-row">
+              <span>{{ lang.name }}</span>
+              @if (lang.nativeName && lang.nativeName !== lang.name) {
+                <span class="vb-native-muted">({{ lang.nativeName }})</span>
+              }
+            </span>
+          }
+        }
+      }
+    </mat-select-trigger>
+
+    <div class="vb-select-search-box" (click)="$event.stopPropagation()">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        type="search"
+        class="vb-select-search-input"
+        placeholder="Search language or code..."
+        aria-label="Search supported languages"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        (keydown)="stopSelectKeydown($event)"
+      />
+    </div>
+
+    @if (includeAutoDetect()) {
+      <mat-option value="auto">
+        <span class="vb-option-row">
+          <span class="vb-option-name">Detect automatically</span>
+          <span class="vb-option-code">AUTO</span>
+        </span>
+      </mat-option>
+    }
+
+    @for (lang of filteredLanguages(); track lang.code) {
+      <mat-option [value]="lang.code">
+        <span class="vb-option-row">
+          <span class="vb-option-name">
+            {{ lang.name }}
+            @if (lang.nativeName && lang.nativeName !== lang.name) {
+              <span class="vb-option-native">· {{ lang.nativeName }}</span>
+            }
+          </span>
+          <span class="vb-option-code">{{ lang.code }}</span>
+        </span>
+      </mat-option>
+    } @empty {
+      <mat-option disabled>No matching languages found</mat-option>
+    }
+  </mat-select>
+</mat-form-field>

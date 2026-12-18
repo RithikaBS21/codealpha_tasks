@@ -1,0 +1,220 @@
+<section class="vb-page-container">
+  <div class="vb-section-header">
+    <div>
+      <h1>Multi-Language Broadcast</h1>
+      <p class="vb-subtitle">
+        Translate a single message into up to {{ maxTargets }} languages using the external
+        MyMemory Translation API (500 characters max per request).
+      </p>
+    </div>
+    @if (processingTimeMs() !== null) {
+      <span class="vb-metric-pill">
+        <mat-icon aria-hidden="true">bolt</mat-icon>
+        Completed in {{ processingTimeMs() }} ms
+      </span>
+    }
+  </div>
+
+  @if (errorMessage()) {
+    <div class="vb-alert-error" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  <div class="vb-multi-input-card vb-surface-card">
+    @if (isTranslating()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Translating to multiple languages" />
+    }
+
+    <div class="vb-multi-top">
+      <div class="vb-source-picker">
+        <app-language-selector
+          label="Source language"
+          controlId="multi-source-select"
+          [languages]="languageService.languages()"
+          [selectedCode]="sourceLanguage()"
+          [includeAutoDetect]="true"
+          (selectionChange)="sourceLanguage.set($event)"
+        />
+      </div>
+
+      <div class="vb-presets">
+        <span class="vb-presets-label">Quick Presets:</span>
+        @for (preset of presets; track preset.label) {
+          <button type="button" mat-stroked-button (click)="applyPreset(preset)">
+            {{ preset.label }}
+          </button>
+        }
+        <button
+          type="button"
+          mat-button
+          (click)="clearTargets()"
+          [disabled]="selectedTargets().length === 0"
+        >
+          Clear Selection
+        </button>
+      </div>
+    </div>
+
+    <div class="vb-textarea-wrap">
+      <label for="multi-source-input" class="visually-hidden">Source text for multi-language translation</label>
+      <textarea
+        id="multi-source-input"
+        class="vb-multi-textarea"
+        rows="4"
+        [maxlength]="maxCharacters"
+        [ngModel]="sourceText()"
+        (ngModelChange)="sourceText.set($event)"
+        placeholder="Enter text to translate into all selected target languages..."
+      ></textarea>
+      <div class="vb-input-bar">
+        <div class="vb-input-actions">
+          <button
+            type="button"
+            mat-icon-button
+            (click)="toggleMicrophone()"
+            [attr.aria-pressed]="speechRecognition.isListening()"
+            aria-label="Dictate source text"
+            matTooltip="Dictate with microphone"
+          >
+            <mat-icon aria-hidden="true">
+              {{ speechRecognition.isListening() ? 'mic' : 'mic_none' }}
+            </mat-icon>
+          </button>
+          <span class="vb-char-count">{{ sourceText().length }} / {{ maxCharacters }}</span>
+        </div>
+
+        <button
+          type="button"
+          class="vb-translate-all-btn"
+          (click)="translateAll()"
+          [disabled]="isTranslating() || !sourceText().trim() || selectedTargets().length === 0"
+        >
+          @if (isTranslating()) {
+            <mat-spinner diameter="18" />
+            <span>Translating...</span>
+          } @else {
+            <mat-icon aria-hidden="true">hub</mat-icon>
+            <span>Translate to {{ selectedTargets().length }} Languages</span>
+          }
+        </button>
+      </div>
+    </div>
+
+    <div class="vb-target-selector-block">
+      <div class="vb-target-header">
+        <label for="multi-target-search" class="vb-target-title">
+          Target Languages ({{ selectedTargets().length }} / {{ maxTargets }} selected)
+        </label>
+        <input
+          id="multi-target-search"
+          type="search"
+          class="vb-target-search"
+          placeholder="Filter languages (e.g. Tamil, Hindi, Japanese, fr)..."
+          [ngModel]="targetFilter()"
+          (ngModelChange)="targetFilter.set($event)"
+        />
+      </div>
+
+      @if (selectedTargets().length > 0) {
+        <div class="vb-selected-chips" aria-label="Selected target languages">
+          @for (code of selectedTargets(); track code) {
+            <mat-chip-row (removed)="toggleTargetLanguage(code)">
+              {{ languageService.getLanguageName(code) }} ({{ code }})
+              <button matChipRemove [attr.aria-label]="'Remove ' + languageService.getLanguageName(code)">
+                <mat-icon>cancel</mat-icon>
+              </button>
+            </mat-chip-row>
+          }
+        </div>
+      }
+
+      <div class="vb-language-grid" role="group" aria-label="Available target languages">
+        @for (lang of filteredLanguagePicker(); track lang.code) {
+          <button
+            type="button"
+            class="vb-lang-toggle"
+            [class.is-selected]="isTargetSelected(lang.code)"
+            [attr.aria-pressed]="isTargetSelected(lang.code)"
+            (click)="toggleTargetLanguage(lang.code)"
+          >
+            <span class="vb-lang-toggle-name">{{ lang.name }}</span>
+            <span class="vb-lang-toggle-native">{{ lang.nativeName }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (detectedLanguage()) {
+    <p class="vb-detected-summary">
+      Detected source language:
+      <strong>{{ languageService.getLanguageName(detectedLanguage()!.language) }}</strong>
+      ({{ (detectedLanguage()!.score * 100).toFixed(0) }}% confidence)
+    </p>
+  }
+
+  @if (results().length > 0) {
+    <div class="vb-results-grid">
+      @for (item of results(); track item.targetLanguage) {
+        <article class="vb-result-card vb-surface-card">
+          <header class="vb-result-header">
+            <div>
+              <h2 class="vb-result-lang">{{ languageService.getLanguageName(item.targetLanguage) }}</h2>
+              <span class="vb-result-code">{{ item.targetLanguage }}</span>
+            </div>
+            <div class="vb-result-actions">
+              <button
+                type="button"
+                mat-icon-button
+                (click)="speakCard(item)"
+                [disabled]="!speechSynthesis.hasVoiceForLanguage(item.targetLanguage)"
+                [matTooltip]="
+                  speechSynthesis.hasVoiceForLanguage(item.targetLanguage)
+                    ? 'Listen'
+                    : 'No device voice installed for this language'
+                "
+                [attr.aria-label]="'Listen to ' + languageService.getLanguageName(item.targetLanguage) + ' translation'"
+              >
+                <mat-icon aria-hidden="true">
+                  {{
+                    speechSynthesis.activeSpeakingId() === 'multi-' + item.targetLanguage
+                      ? 'stop_circle'
+                      : 'volume_up'
+                  }}
+                </mat-icon>
+              </button>
+              <button
+                type="button"
+                mat-icon-button
+                (click)="copyCard(item)"
+                matTooltip="Copy translation"
+                [attr.aria-label]="'Copy ' + languageService.getLanguageName(item.targetLanguage) + ' translation'"
+              >
+                <mat-icon aria-hidden="true">content_copy</mat-icon>
+              </button>
+              <button
+                type="button"
+                mat-icon-button
+                (click)="downloadCard(item)"
+                matTooltip="Download TXT"
+                [attr.aria-label]="'Download ' + languageService.getLanguageName(item.targetLanguage) + ' translation'"
+              >
+                <mat-icon aria-hidden="true">download</mat-icon>
+              </button>
+            </div>
+          </header>
+
+          <p
+            class="vb-result-text"
+            [dir]="languageService.getDirection(item.targetLanguage)"
+            [lang]="item.targetLanguage"
+          >
+            {{ item.translatedText }}
+          </p>
+        </article>
+      }
+    </div>
+  }
+</section>

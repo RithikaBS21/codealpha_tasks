@@ -1,0 +1,106 @@
+<header class="vb-header">
+  <div class="vb-nav-shell">
+    <a class="vb-brand" routerLink="/" (click)="closeMobileMenu()" aria-label="VoiceBridge Home">
+      <app-brand-logo [size]="36" />
+      <span class="vb-brand-text">
+        <span class="vb-brand-name">VoiceBridge</span>
+        <span class="vb-brand-tagline">Neural Translation</span>
+      </span>
+    </a>
+
+    <nav class="vb-nav-desktop" aria-label="Primary">
+      <a
+        routerLink="/translator"
+        routerLinkActive="is-active"
+        class="vb-nav-link"
+      >
+        <mat-icon aria-hidden="true">translate</mat-icon>
+        <span>Translator</span>
+      </a>
+      <a
+        routerLink="/multi-language"
+        routerLinkActive="is-active"
+        class="vb-nav-link"
+      >
+        <mat-icon aria-hidden="true">hub</mat-icon>
+        <span>Multi-Language</span>
+      </a>
+      <a
+        routerLink="/history"
+        routerLinkActive="is-active"
+        class="vb-nav-link"
+      >
+        <mat-icon aria-hidden="true">history</mat-icon>
+        <span>History</span>
+        @if (historyCount() > 0) {
+          <span class="vb-count-badge">{{ historyCount() }}</span>
+        }
+      </a>
+      <a
+        routerLink="/about"
+        routerLinkActive="is-active"
+        class="vb-nav-link"
+      >
+        <mat-icon aria-hidden="true">info_outline</mat-icon>
+        <span>About</span>
+      </a>
+    </nav>
+
+    <div class="vb-nav-actions">
+      @if (historyService.privacyMode()) {
+        <a
+          routerLink="/history"
+          class="vb-privacy-pill"
+          matTooltip="Privacy mode enabled: history is not saved locally"
+        >
+          <mat-icon aria-hidden="true">visibility_off</mat-icon>
+          <span>Privacy On</span>
+        </a>
+      }
+
+      <button
+        type="button"
+        class="vb-theme-toggle"
+        (click)="themeService.toggleTheme()"
+        [attr.aria-label]="themeButtonLabel()"
+        [matTooltip]="themeButtonLabel()"
+      >
+        <mat-icon aria-hidden="true">
+          {{ themeService.isDark() ? 'light_mode' : 'dark_mode' }}
+        </mat-icon>
+      </button>
+
+      <button
+        type="button"
+        class="vb-menu-toggle"
+        (click)="toggleMobileMenu()"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        aria-controls="mobile-primary-nav"
+        aria-label="Toggle navigation menu"
+      >
+        <mat-icon aria-hidden="true">{{ mobileMenuOpen() ? 'close' : 'menu' }}</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  @if (mobileMenuOpen()) {
+    <nav id="mobile-primary-nav" class="vb-nav-mobile" aria-label="Mobile">
+      <a routerLink="/translator" routerLinkActive="is-active" class="vb-mobile-link" (click)="closeMobileMenu()">
+        <mat-icon aria-hidden="true">translate</mat-icon>
+        <span>Translator</span>
+      </a>
+      <a routerLink="/multi-language" routerLinkActive="is-active" class="vb-mobile-link" (click)="closeMobileMenu()">
+        <mat-icon aria-hidden="true">hub</mat-icon>
+        <span>Multi-Language</span>
+      </a>
+      <a routerLink="/history" routerLinkActive="is-active" class="vb-mobile-link" (click)="closeMobileMenu()">
+        <mat-icon aria-hidden="true">history</mat-icon>
+        <span>History ({{ historyCount() }})</span>
+      </a>
+      <a routerLink="/about" routerLinkActive="is-active" class="vb-mobile-link" (click)="closeMobileMenu()">
+        <mat-icon aria-hidden="true">info_outline</mat-icon>
+        <span>About</span>
+      </a>
+    </nav>
+  }
+</header>

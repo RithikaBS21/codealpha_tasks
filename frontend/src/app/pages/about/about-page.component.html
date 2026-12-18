@@ -1,0 +1,92 @@
+<section class="vb-page-container">
+  <div class="vb-about-hero vb-surface-card">
+    <app-brand-logo [size]="56" />
+    <div>
+      <h1>About VoiceBridge</h1>
+      <p class="vb-about-tagline">
+        <strong>Connecting Worlds Through Words.</strong> — A multilingual text and voice
+        translation platform powered by Neural Machine Translation.
+      </p>
+    </div>
+  </div>
+
+  <div class="vb-about-grid">
+    <article class="vb-about-card vb-surface-card">
+      <h2><mat-icon aria-hidden="true">translate</mat-icon> What VoiceBridge Does</h2>
+      <p>
+        VoiceBridge bridges communication across regional Indian and global languages—including
+        English, Tamil, Hindi, Telugu, Malayalam, Kannada, Bengali, Marathi, French, German,
+        Spanish, Arabic, Japanese, Korean, Russian, and Chinese. Users can enter or dictate text,
+        auto-detect source languages, translate into one or multiple target languages in parallel,
+        listen to native-script speech output, export TXT files, and manage local translation
+        history with optional privacy mode.
+      </p>
+    </article>
+
+    <article class="vb-about-card vb-surface-card">
+      <h2><mat-icon aria-hidden="true">psychology</mat-icon> Artificial Intelligence &amp; NMT</h2>
+      <p>
+        Modern AI translation relies on <strong>Neural Machine Translation (NMT)</strong>. Unlike
+        older rule-based or phrase-based statistical models that translated isolated fragments,
+        Transformer-based NMT encodes an entire sentence into contextual vector representations
+        using self-attention mechanisms and decodes fluent target-language syntax while preserving
+        semantics, idioms, and word order across scripts.
+      </p>
+    </article>
+
+    <article class="vb-about-card vb-surface-card">
+      <h2><mat-icon aria-hidden="true">cloud_done</mat-icon> MyMemory Translation API</h2>
+      <p>
+        VoiceBridge integrates the <strong>MyMemory Translation API</strong> from a Java Spring Boot
+        backend without requiring an API key for standard usage. MyMemory combines extensive human
+        translation memories with machine translation engines to provide fast UTF-8 multilingual
+        output across regional Indian and global scripts, while handling character limits (500
+        characters per request) and daily free quota limits gracefully.
+      </p>
+    </article>
+
+    <article class="vb-about-card vb-surface-card">
+      <h2><mat-icon aria-hidden="true">layers</mat-icon> Technology Stack</h2>
+      <ul class="vb-tech-list">
+        <li><strong>Frontend:</strong> Angular (Standalone Components, TypeScript, RxJS, SCSS)</li>
+        <li><strong>UI Framework:</strong> Angular Material (Material 3 theming &amp; icons)</li>
+        <li><strong>Backend:</strong> Java 21, Spring Boot, Maven, Spring Validation</li>
+        <li><strong>Translation Engine:</strong> MyMemory Translation REST API (Key-less UTF-8)</li>
+        <li><strong>Voice APIs:</strong> Browser Web Speech API &amp; Speech Synthesis API</li>
+        <li><strong>Local Storage:</strong> Browser <code>localStorage</code> with Privacy Mode</li>
+      </ul>
+    </article>
+  </div>
+
+  <article class="vb-architecture-card vb-surface-card">
+    <h2><mat-icon aria-hidden="true">account_tree</mat-icon> System Architecture</h2>
+    <div class="vb-arch-flow">
+      <div class="vb-arch-step">
+        <span class="vb-step-num">1</span>
+        <h3>Angular SPA + Web Speech</h3>
+        <p>Captures text/voice input, renders RTL/LTR scripts, manages local history &amp; theme.</p>
+      </div>
+      <mat-icon class="vb-arch-arrow" aria-hidden="true">arrow_forward</mat-icon>
+      <div class="vb-arch-step">
+        <span class="vb-step-num">2</span>
+        <h3>Spring Boot REST API</h3>
+        <p>Validates inputs, enforces 500-char limits, serves language catalog, normalizes errors.</p>
+      </div>
+      <mat-icon class="vb-arch-arrow" aria-hidden="true">arrow_forward</mat-icon>
+      <div class="vb-arch-step">
+        <span class="vb-step-num">3</span>
+        <h3>MyMemory Translation API</h3>
+        <p>Performs key-less UTF-8 language detection and multilingual translation over HTTPS.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="vb-developer-card vb-surface-card">
+    <h2><mat-icon aria-hidden="true">badge</mat-icon> Developer &amp; Internship Information</h2>
+    <p>
+      <strong>Developer:</strong> Rithika B S<br />
+      <strong>Program:</strong> CodeAlpha Artificial Intelligence Internship<br />
+      <strong>Task:</strong> Task 1 – Language Translation Tool (VoiceBridge)
+    </p>
+  </article>
+</section>
